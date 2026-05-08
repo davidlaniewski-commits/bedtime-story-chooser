@@ -47,6 +47,7 @@ const pickBookBtn = document.getElementById("pickBookBtn");
 const signInBtn = document.getElementById("signInBtn");
 const appControls = document.getElementById("appControls");
 const manageBooksToggleBtn = document.getElementById("manageBooksToggleBtn");
+const bookCount = document.getElementById("bookCount");
 const manageBooksContent = document.getElementById("manageBooksContent");
 const addBookToggleBtn = document.getElementById("addBookToggleBtn");
 const addBookContent = document.getElementById("addBookContent");
@@ -94,6 +95,7 @@ pickBookBtn.addEventListener("click", () => {
 
 function renderBookList() {
   bookList.innerHTML = "";
+  bookCount.textContent = String(books.length);
 
   books.forEach((book) => {
     const item = document.createElement("li");
@@ -119,6 +121,11 @@ function renderBookList() {
     deleteButton.className = "delete-book-btn";
     deleteButton.textContent = "Remove";
     deleteButton.addEventListener("click", async () => {
+      const confirmed = window.confirm(`Remove "${book.title}" from the list?`);
+      if (!confirmed) {
+        return;
+      }
+
       try {
         await deleteDoc(doc(db, "books", book.id));
       } catch {
