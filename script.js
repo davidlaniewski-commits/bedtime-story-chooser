@@ -1,8 +1,50 @@
-const storageKey = "bedtimeBooks";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getDownloadURL,
+  getStorage,
+  ref,
+  uploadBytes
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {
+  GoogleAuthProvider,
+  getAuth,
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-let books = loadBooks();
+const firebaseConfig = {
+  apiKey: "AIzaSyDgeU7TODfBiXCoEhEtjvdL_vVjsMD4fJ4",
+  authDomain: "bedtime-story-chooser.firebaseapp.com",
+  projectId: "bedtime-story-chooser",
+  storageBucket: "bedtime-story-chooser.firebasestorage.app",
+  messagingSenderId: "527982602253",
+  appId: "1:527982602253:web:4113d78c70dae048410d44",
+  measurementId: "G-EL7KZ2GF5J"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+const booksCollection = collection(db, "books");
+
+let books = [];
+let hasStartedBookSync = false;
 
 const pickBookBtn = document.getElementById("pickBookBtn");
+const signInBtn = document.getElementById("signInBtn");
 const manageBooksToggleBtn = document.getElementById("manageBooksToggleBtn");
 const manageBooksContent = document.getElementById("manageBooksContent");
 const addBookToggleBtn = document.getElementById("addBookToggleBtn");
@@ -23,28 +65,7 @@ const coverPreviewGroup = document.getElementById("coverPreviewGroup");
 const coverPreviewImage = document.getElementById("coverPreviewImage");
 const bookList = document.getElementById("bookList");
 const formMessage = document.getElementById("formMessage");
-let pendingEditIndex = null;
-
-function loadBooks() {
-  const savedBooks = localStorage.getItem(storageKey);
-  if (!savedBooks) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(savedBooks);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed;
-  } catch {
-    return [];
-  }
-}
-
-function saveBooks() {
-  localStorage.setItem(storageKey, JSON.stringify(books));
-}
+let pendingEditBookId = null;
 
 function chooseRandomBook() {
   if (books.length === 0) {
@@ -73,7 +94,7 @@ pickBookBtn.addEventListener("click", () => {
 function renderBookList() {
   bookList.innerHTML = "";
 
-  books.forEach((book, index) => {
+  books.forEach((book) => {
     const item = document.createElement("li");
     item.className = "book-item";
 
@@ -89,17 +110,19 @@ function renderBookList() {
     editButton.className = "edit-book-btn";
     editButton.textContent = "Edit Picture";
     editButton.addEventListener("click", () => {
-      editBookPicture(index);
+      editBookPicture(book.id);
     });
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-book-btn";
     deleteButton.textContent = "Remove";
-    deleteButton.addEventListener("click", () => {
-      books.splice(index, 1);
-      saveBooks();
-      renderBookList();
+    deleteButton.addEventListener("click", async () => {
+      try {
+        await deleteDoc(doc(db, "books", book.id));
+      } catch {
+        alert("Could not remove this book. Please try again.");
+      }
     });
 
     actions.appendChild(editButton);
@@ -113,6 +136,10 @@ function renderBookList() {
 
 addBookForm.addEventListener("submit", (event) => {
   handleAddBook(event);
+});
+
+signInBtn.addEventListener("click", () => {
+  startGoogleSignIn();
 });
 
 manageBooksToggleBtn.addEventListener("click", () => {
@@ -244,9 +271,9 @@ async function handleAddBook(event) {
     }
 
     try {
-      cover = await fileToDataUrl(coverFile);
+      cover = await uploadCoverFile(coverFile);
     } catch {
-      showFormMessage("Could not read that image. Try another file.");
+      showFormMessage("Could not upload that image. Try another file.");
       return;
     }
   } else {
@@ -257,15 +284,20 @@ async function handleAddBook(event) {
     cover = coverUrl;
   }
 
-  books.push({ title, cover });
-  saveBooks();
-  renderBookList();
-  addBookForm.reset();
-  hideCoverPreview();
-  updateCoverSourceUI();
+  try {
+    await addDoc(booksCollection, {
+      title,
+      cover
+    });
+    addBookForm.reset();
+    hideCoverPreview();
+    updateCoverSourceUI();
+  } catch {
+    showFormMessage("Could not save this book. Please try again.");
+  }
 }
 
-function editBookPicture(index) {
+function editBookPicture(bookId) {
   const newCoverUrl = window.prompt(
     "Paste a new cover image URL. Leave blank and press OK to upload a new image instead.",
     ""
@@ -277,42 +309,110 @@ function editBookPicture(index) {
 
   const trimmedUrl = newCoverUrl.trim();
   if (trimmedUrl) {
-    books[index].cover = trimmedUrl;
-    saveBooks();
-    renderBookList();
+    updateBookCover(bookId, trimmedUrl);
     return;
   }
 
-  pendingEditIndex = index;
+  pendingEditBookId = bookId;
   editCoverFileInput.value = "";
   editCoverFileInput.click();
 }
 
 async function handleEditFileSelection() {
   const selectedFile = editCoverFileInput.files[0];
-  if (pendingEditIndex === null || !selectedFile) {
-    pendingEditIndex = null;
+  if (pendingEditBookId === null || !selectedFile) {
+    pendingEditBookId = null;
     return;
   }
 
   if (!selectedFile.type.startsWith("image/")) {
     alert("Please upload an image file.");
-    pendingEditIndex = null;
+    pendingEditBookId = null;
     return;
   }
 
   try {
-    const fileDataUrl = await fileToDataUrl(selectedFile);
-    books[pendingEditIndex].cover = fileDataUrl;
-    saveBooks();
-    renderBookList();
+    const imageUrl = await uploadCoverFile(selectedFile);
+    await updateBookCover(pendingEditBookId, imageUrl);
   } catch {
-    alert("Could not read that image. Try another file.");
+    alert("Could not upload that image. Try another file.");
   } finally {
-    pendingEditIndex = null;
+    pendingEditBookId = null;
     editCoverFileInput.value = "";
   }
 }
 
+async function updateBookCover(bookId, coverUrl) {
+  try {
+    await updateDoc(doc(db, "books", bookId), { cover: coverUrl });
+  } catch {
+    alert("Could not update this cover. Please try again.");
+  }
+}
+
+async function uploadCoverFile(file) {
+  const safeName = file.name.replace(/\s+/g, "-");
+  const filePath = `book-covers/${Date.now()}-${safeName}`;
+  const fileRef = ref(storage, filePath);
+  await uploadBytes(fileRef, file);
+  return getDownloadURL(fileRef);
+}
+
+function startBookSync() {
+  if (hasStartedBookSync) {
+    return;
+  }
+  hasStartedBookSync = true;
+
+  onSnapshot(
+    booksCollection,
+    (snapshot) => {
+      books = snapshot.docs.map((entry) => ({
+        id: entry.id,
+        ...entry.data()
+      }));
+      renderBookList();
+    },
+    () => {
+      alert("Could not sync books from Firebase.");
+    }
+  );
+}
+
+async function startGoogleSignIn() {
+  try {
+    await signInWithPopup(auth, googleProvider);
+  } catch (error) {
+    if (error && error.code === "auth/popup-blocked") {
+      await signInWithRedirect(auth, googleProvider);
+      return;
+    }
+    alert("Google sign-in failed. Please try again.");
+  }
+}
+
+function setupAuthStateListener() {
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      signInBtn.classList.add("hidden");
+      startBookSync();
+      return;
+    }
+
+    books = [];
+    renderBookList();
+    signInBtn.classList.remove("hidden");
+  });
+}
+
+async function initializeAuth() {
+  try {
+    await getRedirectResult(auth);
+  } catch {
+    alert("Google sign-in redirect failed. Please try again.");
+  }
+  setupAuthStateListener();
+}
+
 updateCoverSourceUI();
-renderBookList();
+initializeAuth();
