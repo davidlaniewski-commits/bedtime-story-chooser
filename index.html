@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rory Bedtime Story Chooser</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>Rory's Bedtime Storybook Chooser</h1>
+      <button id="pickBookBtn" type="button">What would Rory like to read tonight?</button>
+
+      <section id="result" class="result hidden" aria-live="polite">
+        <h2 id="bookTitle"></h2>
+        <img id="bookCover" alt="" />
+      </section>
+
+      <section class="manage-books">
+        <button id="manageBooksToggleBtn" type="button">Manage Book List</button>
+
+        <div id="manageBooksContent" class="hidden">
+          <button id="addBookToggleBtn" type="button">Add Book</button>
+          <div id="addBookContent" class="hidden">
+            <form id="addBookForm" class="book-form">
+              <label for="titleInput">Book title</label>
+              <input id="titleInput" name="title" type="text" required />
+
+              <fieldset class="cover-source-fieldset">
+                <legend>Cover image source</legend>
+                <label class="radio-option">
+                  <input
+                    id="coverSourceUrl"
+                    type="radio"
+                    name="coverSource"
+                    value="url"
+                    checked
+                  />
+                  Use URL
+                </label>
+                <label class="radio-option">
+                  <input
+                    id="coverSourceUpload"
+                    type="radio"
+                    name="coverSource"
+                    value="upload"
+                  />
+                  Upload image
+                </label>
+              </fieldset>
+
+              <div id="coverUrlGroup">
+                <label for="coverInput">Cover image URL</label>
+                <input id="coverInput" name="cover" type="url" />
+              </div>
+
+              <div id="coverUploadGroup" class="hidden">
+                <label for="coverFileInput">Upload a picture from desktop or iPhone</label>
+                <input
+                  id="coverFileInput"
+                  name="coverFile"
+                  type="file"
+                  accept="image/*"
+                />
+              </div>
+
+              <div id="coverPreviewGroup" class="cover-preview hidden">
+                <p class="cover-preview-label">Preview</p>
+                <img id="coverPreviewImage" alt="Cover preview" />
+              </div>
+
+              <p id="formMessage" class="form-message hidden" aria-live="polite"></p>
+
+              <button type="submit">Add Book</button>
+            </form>
+          </div>
+
+          <input id="editCoverFileInput" type="file" accept="image/*" class="hidden" />
+          <ul id="bookList" class="book-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

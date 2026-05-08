@@ -1,0 +1,199 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f7fb;
+  color: #1c2634;
+}
+
+.app {
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+h1 {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  margin-top: 0;
+  color: #50627a;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #2f6df6;
+  color: #fff;
+}
+
+button:hover {
+  background: #2758c9;
+}
+
+.result {
+  margin-top: 20px;
+}
+
+#bookTitle {
+  margin-bottom: 12px;
+}
+
+#bookCover {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #d9e2ef;
+}
+
+.hidden {
+  display: none;
+}
+
+.manage-books {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e5ecf6;
+  text-align: left;
+}
+
+.manage-books h2 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.book-form {
+  display: grid;
+  gap: 8px;
+}
+
+.book-form label {
+  font-weight: 600;
+  color: #33465f;
+}
+
+.book-form input {
+  border: 1px solid #c8d5e7;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.95rem;
+}
+
+.cover-source-fieldset {
+  border: 1px solid #dbe5f2;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 0;
+}
+
+.cover-source-fieldset legend {
+  font-weight: 600;
+  color: #33465f;
+  padding: 0 4px;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: #33465f;
+  margin: 6px 0;
+}
+
+.radio-option input[type="radio"] {
+  margin: 0;
+}
+
+.form-message {
+  margin: 4px 0 0;
+  color: #b8283c;
+  font-size: 0.9rem;
+}
+
+.cover-preview {
+  border: 1px solid #dbe5f2;
+  border-radius: 8px;
+  padding: 10px;
+  background: #f8fbff;
+}
+
+.cover-preview-label {
+  margin: 0 0 8px;
+  color: #33465f;
+  font-weight: 600;
+}
+
+#coverPreviewImage {
+  display: block;
+  width: 90px;
+  height: auto;
+  border: 1px solid #d9e2ef;
+  border-radius: 6px;
+}
+
+.book-form button {
+  margin-top: 4px;
+}
+
+.book-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.book-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #dbe5f2;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.book-item-title {
+  font-size: 0.95rem;
+}
+
+.book-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-book-btn {
+  background: #5a6c84;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.edit-book-btn:hover {
+  background: #4a5a6f;
+}
+
+.delete-book-btn {
+  background: #d8334a;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.delete-book-btn:hover {
+  background: #b8283c;
+}
