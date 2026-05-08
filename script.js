@@ -45,6 +45,7 @@ let hasStartedBookSync = false;
 
 const pickBookBtn = document.getElementById("pickBookBtn");
 const signInBtn = document.getElementById("signInBtn");
+const appControls = document.getElementById("appControls");
 const manageBooksToggleBtn = document.getElementById("manageBooksToggleBtn");
 const manageBooksContent = document.getElementById("manageBooksContent");
 const addBookToggleBtn = document.getElementById("addBookToggleBtn");
@@ -395,12 +396,17 @@ function setupAuthStateListener() {
   onAuthStateChanged(auth, (user) => {
     if (user) {
       signInBtn.classList.add("hidden");
+      appControls.classList.remove("hidden");
       startBookSync();
       return;
     }
 
     books = [];
     renderBookList();
+    appControls.classList.add("hidden");
+    manageBooksContent.classList.add("hidden");
+    addBookContent.classList.add("hidden");
+    result.classList.add("hidden");
     signInBtn.classList.remove("hidden");
   });
 }
